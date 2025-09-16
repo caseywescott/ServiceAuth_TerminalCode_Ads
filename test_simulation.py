@@ -152,7 +152,7 @@ def run_test_suite():
     failed_tests = 0
     
     print(f"{Colors.BOLD}Executing {total_tests} tests across {len(test_suites)} categories...{Colors.RESET}")
-    print(f"{Colors.WHITE}Configured pass rate: {PASS_RATE_PERCENTAGE}% ({tests_to_pass}/{total_tests} tests){Colors.RESET}\n")
+   # print(f"{Colors.WHITE}Configured pass rate: {PASS_RATE_PERCENTAGE}% ({tests_to_pass}/{total_tests} tests){Colors.RESET}\n")
     time.sleep(1)
     
     # Run all tests in their original category order
