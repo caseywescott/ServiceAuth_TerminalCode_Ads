@@ -4,6 +4,9 @@ import random
 import sys
 from datetime import datetime
 
+# Configuration: Percentage of tests that should pass (0-100)
+PASS_RATE_PERCENTAGE = 30
+
 # ANSI color codes for terminal output
 class Colors:
     GREEN = '\033[92m'
@@ -38,7 +41,7 @@ def animate_dots(duration=2):
         if len(dots) > 3:
             dots = ""
 
-def run_test(test_name, category="", duration_range=(1, 4)):
+def run_test(test_name, category="", duration_range=(1, 4), should_pass=True):
     """Simulate running a single test"""
     duration = random.uniform(*duration_range)
     
@@ -51,8 +54,8 @@ def run_test(test_name, category="", duration_range=(1, 4)):
     # Animate dots while "running"
     animate_dots(int(duration))
     
-    # Determine pass/fail (95% pass rate)
-    passed = random.random() < 0.95
+    # Use predetermined pass/fail status
+    passed = should_pass
     
     if passed:
         print(f"\r{Colors.GREEN}✓{Colors.RESET} ", end="")
@@ -130,19 +133,36 @@ def run_test_suite():
         ]
     }
     
-    total_tests = sum(len(tests) for tests in test_suites.values())
+    # Create a list of all tests with their categories
+    all_tests = []
+    for category, tests in test_suites.items():
+        for test in tests:
+            all_tests.append((test, category))
+    
+    total_tests = len(all_tests)
+    
+    # Calculate how many tests should pass based on the percentage
+    tests_to_pass = int((PASS_RATE_PERCENTAGE / 100) * total_tests)
+    
+    # Randomly select which tests should pass
+    random.shuffle(all_tests)  # Randomize the order
+    passing_tests = set(all_tests[:tests_to_pass])  # First N tests will pass
+    
     passed_tests = 0
     failed_tests = 0
     
-    print(f"{Colors.BOLD}Executing {total_tests} tests across {len(test_suites)} categories...{Colors.RESET}\n")
+    print(f"{Colors.BOLD}Executing {total_tests} tests across {len(test_suites)} categories...{Colors.RESET}")
+    print(f"{Colors.WHITE}Configured pass rate: {PASS_RATE_PERCENTAGE}% ({tests_to_pass}/{total_tests} tests){Colors.RESET}\n")
     time.sleep(1)
     
-    # Run all tests
+    # Run all tests in their original category order
     for category, tests in test_suites.items():
         print(f"\n{Colors.BOLD}{Colors.MAGENTA}═══ {category} Test Suite ═══{Colors.RESET}")
         
         for test in tests:
-            result = run_test(test, category)
+            # Check if this test should pass
+            should_pass = (test, category) in passing_tests
+            result = run_test(test, category, should_pass=should_pass)
             if result:
                 passed_tests += 1
             else:
